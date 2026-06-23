@@ -1,0 +1,135 @@
+ROADMAP ZCAS
+----------------------------------
+All roadmap items and order of items are subject to change.
+Roadmap serves as completed and future milestones.
+
+
+0.1 - Core
+----------------------------------
+- Diagnostics
+- Test infrastructure
+- Exact and approximate arithmetic
+
+0.1.1 - Additions
+----------------------------------
+- Grads
+- :nummode, :anglemode (addition to :exact, :approx)
+- floor(), ceil()
+
+
+0.2 - Variables
+----------------------------------
+- Add variable assignment
+- Error on equations (not implemented here)
+- Variable managment commands :vars, :delvar x, :delvars
+- Symbol lookup from session
+- Builtin names are reserved. (for now)
+- Reserve i for complex numbers
+- Factorial
+
+Examples:
+x = 5
+y = x + 1
+sin(x)
+
+0.2.1 - Numerical backend
+----------------------------------
+- BigInt
+- Scientific notation
+- Engineering notation
+
+
+0.3 - Symbolic algebra
+----------------------------------
+- Expression substitution
+- Expansion
+- Collection of like terms
+- Basic simplification
+- Simplification engine
+- Pretty printer / precedence-aware / Unicode polish
+
+Examples:
+x + x      -> 2x
+2x + 3x    -> 5x
+x * x      -> x^2
+2!         -> 2
+
+
+0.4 - Equations and Solving
+----------------------------------
+- Equations
+- Inequalities
+- Piecewise functions
+
+Examples:
+x + 2 = 5
+2x + 1 = 9
+ax + b = c
+x + 2 >= 5
+solve(abs(x)=3) => x=3 or x=-3
+
+
+0.5 - Calculus
+----------------------------------
+- Differentiate
+- Integrate
+- Limits
+
+Examples:
+d(x^2)
+∫ x dx
+
+
+0.6 - Matrices
+----------------------------------
+- Matrices
+
+Examples:
+[1 2; 3 4]
+det(A)
+inv(A)
+
+
+0.7 - Complex
+----------------------------------
+- Complex numbers
+
+Examples:
+i^2 = -1
+sqrt(-1)
+
+
+0.8 - Plotting
+----------------------------------
+- Plot data points
+- Visualize plots somehow
+
+Examples:
+plot(sin(x))
+plot(x^2)
+
+
+0.9 - Advanced CAS
+----------------------------------
+- Polynomial factorization
+- Partial fractions
+- Series expansions
+
+
+1.0 - Educational CAS
+----------------------------------
+- Physical CAS calculator equivalency
+- Educational CAS
+- Reliability and polish
+
+
+Future
+----------------------------------
+- Statistics
+- Differential equations
+- Units and dimensional analysis
+
+
+Other things (unclear/todo)
+----------------------------------
+- allow greek letters α...ω as symbols

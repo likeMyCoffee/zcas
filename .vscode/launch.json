@@ -1,0 +1,33 @@
+// {
+//     "version": "0.2.0",
+//     "configurations": [
+//         {
+//             "name": "(lldb) Launch",
+//             "type": "lldb",
+//             "request": "launch",
+//             "program": "${workspaceFolder}/zig-out/bin/zcas",
+//             "args": [],
+//             "stopAtEntry": false,
+//             "cwd": "${workspaceFolder}",
+//             "environment": [],
+//             "externalConsole": false,
+//             "internalConsoleOptions": "openOnSessionStart",
+//             "MIMode": "lldb",
+//             "preLaunchTask": "zig build",
+//         }
+//     ]
+// }
+
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run zcas",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/zig-out/bin/zcas",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "zig build"
+        }
+    ]
+}
