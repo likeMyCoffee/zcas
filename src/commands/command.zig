@@ -19,7 +19,11 @@ pub const CommandError =
     std.fmt.ParseIntError ||
     std.fmt.ParseFloatError ||
     cmd_tkn.TokenCommandError ||
-    cmd_ast.ASTCommandError;
+    cmd_ast.ASTCommandError ||
+    error{
+        InvalidNumericalMode,
+        InvalidAngleMode,
+    };
 
 pub const Result = enum {
     handled,
@@ -43,20 +47,32 @@ pub fn handle(
         return try handleContext(context);
     }
 
+    if (commandArg(line, ":nummode")) |_| {
+        return try handleNumMode(context);
+    }
+
+    if (commandArg(line, ":anglemode")) |_| {
+        return try handleAngleMode(context);
+    }
+
     if (commandArg(line, ":exact")) |_| {
-        return try handleMode(context, .exact);
+        return try handleSetNumMode(context, .exact);
     }
 
     if (commandArg(line, ":approx")) |_| {
-        return try handleMode(context, .approx);
+        return try handleSetNumMode(context, .approx);
     }
 
     if (commandArg(line, ":deg")) |_| {
-        return try handleAngleMode(context, .degrees);
+        return try handleSetAngleMode(context, .degrees);
     }
 
     if (commandArg(line, ":rad")) |_| {
-        return try handleAngleMode(context, .radians);
+        return try handleSetAngleMode(context, .radians);
+    }
+
+    if (commandArg(line, ":grad")) |_| {
+        return try handleSetAngleMode(context, .gradians);
     }
 
     if (commandArg(line, ":precision")) |input| {
@@ -84,7 +100,21 @@ pub fn handle(
     return .handled;
 }
 
-fn handleMode(context: *EvalContext, mode: NumericMode) CommandError!Result {
+fn handleNumMode(context: *EvalContext) CommandError!Result {
+    const session = context.session;
+
+    try session.ledger.reportNumericMode(session.numeric.mode);
+    return .handled;
+}
+
+fn handleAngleMode(context: *EvalContext) CommandError!Result {
+    const session = context.session;
+
+    try session.ledger.reportAngleMode(session.angle.mode);
+    return .handled;
+}
+
+fn handleSetNumMode(context: *EvalContext, mode: NumericMode) CommandError!Result {
     const session = context.session;
 
     session.numeric.mode = mode;
@@ -94,7 +124,7 @@ fn handleMode(context: *EvalContext, mode: NumericMode) CommandError!Result {
     return .handled;
 }
 
-fn handleAngleMode(context: *EvalContext, mode: AngleMode) CommandError!Result {
+fn handleSetAngleMode(context: *EvalContext, mode: AngleMode) CommandError!Result {
     const session = context.session;
 
     session.angle.mode = mode;

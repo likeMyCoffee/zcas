@@ -8,7 +8,7 @@ test {
     _ = @import("tests/division_test.zig");
     _ = @import("tests/exponent_test.zig");
     _ = @import("tests/rational_test.zig");
-    _ = @import("tests/builtin_abs_test.zig");
+    _ = @import("tests/builtin_funcs_test.zig");
     _ = @import("tests/trig_test.zig");
     _ = @import("tests/mode_test.zig");
     _ = @import("tests/cli_command_test.zig");

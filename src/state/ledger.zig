@@ -54,10 +54,10 @@ pub const LedgerMessageArgs = union(enum) {
         expected: TokenKind,
         found: Token,
     },
-    numeric_mode_changed_args: struct {
+    numeric_mode_args: struct {
         numeric_mode: NumericMode,
     },
-    angle_mode_changed_args: struct {
+    angle_mode_args: struct {
         angle_mode: AngleMode,
     },
     precision_changed_args: struct {
@@ -79,6 +79,19 @@ pub const LedgerMessageArgs = union(enum) {
     },
     unknown_command_args: struct {
         command: []const u8,
+    },
+    unknown_function_args: struct {
+        function: []const u8,
+    },
+    arg_count_args: struct {
+        func_name: []const u8,
+        expected: usize,
+        actual: usize,
+    },
+    arg_count_min_args: struct {
+        func_name: []const u8,
+        min: usize,
+        actual: usize,
     },
 };
 
@@ -175,6 +188,30 @@ pub const Ledger = struct {
         });
     }
 
+    pub fn reportIntegerUnderflow(self: *Ledger) !void {
+        try self.add(.{
+            .severity = .fail,
+            .message_id = .integer_underflow,
+            .args = .none,
+        });
+    }
+
+    pub fn reportDivideByZero(self: *Ledger) !void {
+        try self.add(.{
+            .severity = .fail,
+            .message_id = .divide_by_zero,
+            .args = .none,
+        });
+    }
+
+    pub fn reportExponentNotInteger(self: *Ledger) !void {
+        try self.add(.{
+            .severity = .fail,
+            .message_id = .exponent_not_integer,
+            .args = .none,
+        });
+    }
+
     pub fn reportExpectedExpression(self: *Ledger) !void {
         try self.add(.{
             .severity = .fail,
@@ -191,12 +228,36 @@ pub const Ledger = struct {
         });
     }
 
+    pub fn reportNumericMode(self: *Ledger, mode: NumericMode) !void {
+        try self.add(.{
+            .severity = .info,
+            .message_id = .numeric_mode,
+            .args = .{
+                .numeric_mode_args = .{
+                    .numeric_mode = mode,
+                },
+            },
+        });
+    }
+
+    pub fn reportAngleMode(self: *Ledger, mode: AngleMode) !void {
+        try self.add(.{
+            .severity = .info,
+            .message_id = .angle_mode,
+            .args = .{
+                .angle_mode_args = .{
+                    .angle_mode = mode,
+                },
+            },
+        });
+    }
+
     pub fn reportNumericModeChange(self: *Ledger, mode: NumericMode) !void {
         try self.add(.{
             .severity = .info,
             .message_id = .numeric_mode_changed,
             .args = .{
-                .numeric_mode_changed_args = .{
+                .numeric_mode_args = .{
                     .numeric_mode = mode,
                 },
             },
@@ -208,7 +269,7 @@ pub const Ledger = struct {
             .severity = .info,
             .message_id = .angle_mode_changed,
             .args = .{
-                .angle_mode_changed_args = .{
+                .angle_mode_args = .{
                     .angle_mode = mode,
                 },
             },
@@ -326,6 +387,52 @@ pub const Ledger = struct {
             .args = .{
                 .unknown_command_args = .{
                     .command = command_copy,
+                },
+            },
+        });
+    }
+
+    pub fn reportInvalidArgumentCount(self: *Ledger, func_name: []const u8, expected: usize, actual: usize) !void {
+        const func_name_copy: []const u8 = try self.allocator.dupe(u8, func_name);
+
+        try self.add(.{
+            .severity = .fail,
+            .message_id = .arg_count,
+            .args = .{
+                .arg_count_args = .{
+                    .func_name = func_name_copy,
+                    .expected = expected,
+                    .actual = actual,
+                },
+            },
+        });
+    }
+
+    pub fn reportInvalidArgumentCountMin(self: *Ledger, func_name: []const u8, min: usize, actual: usize) !void {
+        const func_name_copy: []const u8 = try self.allocator.dupe(u8, func_name);
+
+        try self.add(.{
+            .severity = .fail,
+            .message_id = .arg_count_min,
+            .args = .{
+                .arg_count_min_args = .{
+                    .func_name = func_name_copy,
+                    .min = min,
+                    .actual = actual,
+                },
+            },
+        });
+    }
+
+    pub fn reportUnknownFunction(self: *Ledger, func_name: []const u8) !void {
+        const func_name_copy: []const u8 = try self.allocator.dupe(u8, func_name);
+
+        try self.add(.{
+            .severity = .fail,
+            .message_id = .unknown_function,
+            .args = .{
+                .unknown_function_args = .{
+                    .function = func_name_copy,
                 },
             },
         });

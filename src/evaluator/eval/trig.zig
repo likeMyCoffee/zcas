@@ -60,6 +60,7 @@ fn angleToRadians(context: *const EvalContext, value: f64) f64 {
     return switch (context.angle.mode) {
         .radians => value,
         .degrees => std.math.degreesToRadians(value),
+        .gradians => value * std.math.pi / 200.0,
     };
 }
 
@@ -143,7 +144,10 @@ fn evalSinExact(
             return try make.call1(allocator, "sin", args[0].*);
         },
 
-        else => return try make.call1(
+        .rational,
+        .binary,
+        .call,
+        => return try make.call1(
             allocator,
             "sin",
             args[0].*,
@@ -171,7 +175,12 @@ fn evalSinApprox(
             return make.float(std.math.sin(radians));
         },
 
-        else => return try make.call1(
+        .symbol,
+        .rational,
+        .unary,
+        .binary,
+        .call,
+        => return try make.call1(
             allocator,
             "sin",
             args[0].*,
@@ -251,7 +260,10 @@ fn evalCosExact(
             return try make.call1(allocator, "cos", args[0].*);
         },
 
-        else => return try make.call1(
+        .rational,
+        .binary,
+        .call,
+        => return try make.call1(
             allocator,
             "cos",
             args[0].*,
@@ -279,7 +291,12 @@ fn evalCosApprox(
             return make.float(std.math.cos(radians));
         },
 
-        else => return try make.call1(
+        .symbol,
+        .rational,
+        .unary,
+        .binary,
+        .call,
+        => return try make.call1(
             allocator,
             "cos",
             args[0].*,
@@ -367,7 +384,10 @@ fn evalTanExact(
             return try make.call1(allocator, "tan", args[0].*);
         },
 
-        else => return try make.call1(
+        .rational,
+        .binary,
+        .call,
+        => return try make.call1(
             allocator,
             "tan",
             args[0].*,
@@ -395,7 +415,12 @@ fn evalTanApprox(
             return make.float(std.math.tan(radians));
         },
 
-        else => return try make.call1(
+        .symbol,
+        .rational,
+        .unary,
+        .binary,
+        .call,
+        => return try make.call1(
             allocator,
             "tan",
             args[0].*,

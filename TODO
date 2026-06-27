@@ -1,0 +1,1 @@
+:eval exact(1/2) causes memory error

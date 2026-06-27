@@ -5,7 +5,10 @@
 const std = @import("std");
 
 // Imports
+// none
+
 // Imported Types
+// none
 
 pub const RationalError = error{
     DivideByZero,

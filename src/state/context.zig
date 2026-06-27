@@ -68,5 +68,5 @@ pub const PrintContext = struct {
 
 pub const Culture = enum { en };
 pub const NumericMode = enum { exact, approx };
-pub const AngleMode = enum { radians, degrees };
+pub const AngleMode = enum { radians, degrees, gradians };
 pub const IntBase = enum { decimal, binary, octal, hex };

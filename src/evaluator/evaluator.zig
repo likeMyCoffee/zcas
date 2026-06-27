@@ -22,7 +22,7 @@ pub const EvalError =
         ExponentNotInteger,
         InvalidOperation,
         InvalidArgumentCount,
-        NotYetImplemented,
+        UnknownFunction,
         NotFound,
     };
 
@@ -56,22 +56,46 @@ pub fn eval(context: *EvalContext, allocator: std.mem.Allocator, expr: *const Ex
                 .add => finalizeNumeric(context, try art.add(allocator, left, right)),
                 .subtract => finalizeNumeric(context, try art.sub(allocator, left, right)),
                 .multiply => finalizeNumeric(context, try art.mul(allocator, left, right)),
-                .divide => finalizeNumeric(context, try art.div(allocator, left, right)),
-                .power => finalizeNumeric(context, try art.pow(allocator, left, right)),
+                .divide => {
+                    const result = art.div(allocator, left, right) catch |err| {
+                        switch (err) {
+                            error.DivideByZero => {
+                                try context.session.ledger.reportDivideByZero();
+                                return err;
+                            },
+                            else => return err,
+                        }
+                    };
+                    break :blk finalizeNumeric(context, result);
+                },
+                .power => {
+                    const result = art.pow(allocator, left, right) catch |err| {
+                        switch (err) {
+                            error.ExponentNotInteger => {
+                                try context.session.ledger.reportExponentNotInteger();
+                                return err;
+                            },
+                            error.IntegerOverflow => {
+                                try context.session.ledger.reportIntegerOverflow();
+                                return err;
+                            },
+                            error.IntegerUnderflow => {
+                                try context.session.ledger.reportIntegerUnderflow();
+                                return err;
+                            },
+                            error.DivideByZero => {
+                                try context.session.ledger.reportDivideByZero();
+                                return err;
+                            },
+                            else => return err,
+                        }
+                    };
+                    break :blk finalizeNumeric(context, result);
+                },
             };
         },
 
         .call => |call| blk: {
-            // const evaluated_args = try allocator.alloc(*Expr, call.args.len);
-
-            // for (call.args, 0..) |arg, i| {
-            //     const evaluated = try eval(context, allocator, arg);
-            //     const node = try allocator.create(Expr);
-            //     node.* = evaluated;
-
-            //     evaluated_args[i] = node;
-            // }
-
             const call_expr = try btn.evalCall(context, allocator, call.name, call.args);
 
             if (std.mem.eql(u8, call.name, "exact")) break :blk call_expr;

@@ -93,7 +93,10 @@ pub const Parser = struct {
             }
         }
 
-        self.expect(.r_paren) catch return ParserError.ExpectedClosingParen;
+        self.expect(.r_paren) catch {
+            try self.ledger.reportExpectedClosingParen();
+            return ParserError.ExpectedClosingParen;
+        };
 
         return self.call(name, try args.toOwnedSlice(self.allocator));
     }

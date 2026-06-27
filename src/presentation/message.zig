@@ -17,6 +17,7 @@ pub const StringId = enum {
     approximate,
     radians,
     degrees,
+    gradians,
     numeric_mode,
     angle_mode,
 };
@@ -24,6 +25,8 @@ pub const StringId = enum {
 pub const MessageId = enum {
     context_status,
 
+    numeric_mode,
+    angle_mode,
     numeric_mode_changed,
     angle_mode_changed,
     precision_changed,
@@ -31,12 +34,20 @@ pub const MessageId = enum {
     invalid_argument_count,
     unexpected_char,
     unexpected_token,
+
     integer_overflow,
+    integer_underflow,
+    divide_by_zero,
+    exponent_not_integer,
 
     expected_expression,
     expected_closing_paren,
 
     unknown_command,
+    unknown_function,
+
+    arg_count,
+    arg_count_min,
 
     help,
     usage_precision,
@@ -56,6 +67,7 @@ pub fn string(culture: Culture, id: StringId) []const u8 {
             .approximate => "Approximate",
             .radians => "Radians",
             .degrees => "Degrees",
+            .gradians => "Gradians",
             .numeric_mode => "Numeric Mode",
             .angle_mode => "Angle Mode",
         },
@@ -75,6 +87,7 @@ pub fn angleModeToString(mode: AngleMode) StringId {
     return switch (mode) {
         .degrees => StringId.degrees,
         .radians => StringId.radians,
+        .gradians => StringId.gradians,
     };
 }
 
@@ -85,7 +98,10 @@ pub fn template(
     return switch (culture) {
         .en => switch (id) {
             .unknown_command => "unknown command: {s}  try :help",
+            .unknown_function => "function '{s}' is not defined",
 
+            .numeric_mode => "{s}",
+            .angle_mode => "{s}",
             .numeric_mode_changed => "Numeric Mode: {s}",
             .angle_mode_changed => "Angle Mode: {s}",
             .precision_changed => "Precision: {d}",
@@ -97,9 +113,17 @@ pub fn template(
             .invalid_argument_count => "expected {d} arguments got {d}",
             .unexpected_char => "unexpected character '{c}'",
             .unexpected_token => "unexpected token, expected '{s}' but found '{s}'",
+
             .integer_overflow => "integer overflow",
+            .integer_underflow => "integer underflow",
+            .divide_by_zero => "cannot divide by zero",
+            .exponent_not_integer => "only integer exponents supported",
+
             .expected_expression => "expression is incomplete or invalid",
             .expected_closing_paren => "missing closing paren",
+
+            .arg_count => "{s}() expected {d} argument, found {d}",
+            .arg_count_min => "{s}() expects >={d} arguments, found {d}",
 
             .usage_precision => "usage: :precision <digits>",
             .usage_token => "usage: :tokens <expression>",

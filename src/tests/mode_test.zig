@@ -64,3 +64,19 @@ test "modes | local exact behavior" {
     // Retest default behavior
     try cli.expectCalculatedExpr("1/2", .{ .float = 0.5 });
 }
+
+test "modes | angle modes" {
+    var cli = tcl.TestCli.init();
+    defer cli.deinit();
+
+    try cli.expectCalculatedExpr("approx(sin(pi/2))", .{ .float = 1 });
+
+    try cli.runCommand(":deg");
+    try cli.expectCalculatedExpr("approx(sin(90))", .{ .float = 1 });
+
+    try cli.runCommand(":rad");
+    try cli.expectCalculatedExpr("approx(sin(pi/2))", .{ .float = 1 });
+
+    try cli.runCommand(":grad");
+    try cli.expectCalculatedExpr("approx(sin(100))", .{ .float = 1 });
+}

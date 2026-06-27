@@ -52,6 +52,10 @@ test "commands | angle modes" {
     try cli.runCommand(":rad");
 
     if (cli.session.context().angle.mode != .radians) return error.UnexpectedMode;
+
+    try cli.runCommand(":grad");
+
+    if (cli.session.context().angle.mode != .gradians) return error.UnexpectedMode;
 }
 
 test "commands | context" {

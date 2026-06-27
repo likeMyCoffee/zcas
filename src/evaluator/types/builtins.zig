@@ -27,8 +27,13 @@ pub const BuiltinValue = struct {
 
 pub const BuiltinFunction = struct {
     name: []const u8,
-    arity: usize,
+    arity: Arity,
     func: BuiltinFunctionEval,
+};
+
+pub const Arity = union(enum) {
+    exact: usize,
+    variadic: usize, // minimum args
 };
 
 const BuiltinValueEval = *const fn (
@@ -49,14 +54,16 @@ const builtins = [_]Builtin{
     .{ .value = .{ .name = "e", .func = constants.evalE } },
     .{ .value = .{ .name = "tau", .func = constants.evalTau } },
 
-    .{ .function = .{ .name = "exact", .arity = 1, .func = modes.evalExact } },
-    .{ .function = .{ .name = "approx", .arity = 1, .func = modes.evalApprox } },
+    .{ .function = .{ .name = "exact", .arity = .{ .exact = 1 }, .func = modes.evalExact } },
+    .{ .function = .{ .name = "approx", .arity = .{ .exact = 1 }, .func = modes.evalApprox } },
 
-    .{ .function = .{ .name = "abs", .arity = 1, .func = basic.evalAbs } },
+    .{ .function = .{ .name = "abs", .arity = .{ .exact = 1 }, .func = basic.evalAbs } },
+    .{ .function = .{ .name = "floor", .arity = .{ .exact = 1 }, .func = basic.evalFloor } },
+    .{ .function = .{ .name = "ceil", .arity = .{ .exact = 1 }, .func = basic.evalCeil } },
 
-    .{ .function = .{ .name = "sin", .arity = 1, .func = trig.evalSin } },
-    .{ .function = .{ .name = "cos", .arity = 1, .func = trig.evalCos } },
-    .{ .function = .{ .name = "tan", .arity = 1, .func = trig.evalTan } },
+    .{ .function = .{ .name = "sin", .arity = .{ .exact = 1 }, .func = trig.evalSin } },
+    .{ .function = .{ .name = "cos", .arity = .{ .exact = 1 }, .func = trig.evalCos } },
+    .{ .function = .{ .name = "tan", .arity = .{ .exact = 1 }, .func = trig.evalTan } },
 };
 
 pub fn evalSymbol(
@@ -89,10 +96,7 @@ pub fn evalCall(
             .value => continue,
             .function => |f| {
                 if (std.mem.eql(u8, name, f.name)) {
-                    if (args.len != f.arity) {
-                        return evl.EvalError.InvalidArgumentCount;
-                    }
-
+                    try checkArity(context, f, args.len);
                     return f.func(context, allocator, f, args);
                 }
             },
@@ -102,15 +106,41 @@ pub fn evalCall(
     return evalUnknownCall(context, allocator, name, args);
 }
 
+fn checkArity(context: *EvalContext, function: BuiltinFunction, actual: usize) evl.EvalError!void {
+    switch (function.arity) {
+        .exact => |expected| {
+            if (actual != expected) {
+                try context.session.ledger.reportInvalidArgumentCount(
+                    function.name,
+                    expected,
+                    actual,
+                );
+                return evl.EvalError.InvalidArgumentCount;
+            }
+        },
+        .variadic => |min| {
+            if (actual < min) {
+                try context.session.ledger.reportInvalidArgumentCountMin(
+                    function.name,
+                    min,
+                    actual,
+                );
+                return evl.EvalError.InvalidArgumentCount;
+            }
+        },
+    }
+}
+
 fn evalUnknownCall(
     context: *EvalContext,
     allocator: std.mem.Allocator,
     name: []const u8,
     args: []*Expr,
 ) evl.EvalError!Expr {
-    _ = context;
     _ = allocator;
-    _ = name;
     _ = args;
-    return evl.EvalError.NotYetImplemented;
+    try context.session.ledger.reportUnknownFunction(
+        name,
+    );
+    return evl.EvalError.UnknownFunction;
 }

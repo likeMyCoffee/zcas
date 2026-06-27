@@ -139,7 +139,10 @@ pub fn expectEqualExpr(
         },
 
         .float => |expected_value| switch (result) {
-            .float => |result_value| try std.testing.expectEqual(expected_value, result_value),
+            .float => |result_value| {
+                const epsilon = 1e-12;
+                try std.testing.expect(@abs(expected_value - result_value) < epsilon);
+            },
             else => return error.ExprMismatch,
         },
 

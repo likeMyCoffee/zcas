@@ -233,9 +233,7 @@ pub const Printer = struct {
 
     pub fn printLedger(
         self: *const Printer,
-        //self: *const lgr.Ledger,
         writer: *std.Io.Writer,
-        //printer: Printer,
         ledger: *const lgr.Ledger,
         culture: Culture,
     ) !void {
@@ -245,16 +243,25 @@ pub const Printer = struct {
         }
     }
 
-    fn printLedgerItem(
-        self: *const Printer,
-        //self: *const lgr.Ledger,
+    fn printSeverityPrefix(
         ledger_item: lgr.LedgerItem,
         writer: *std.Io.Writer,
-        //printer: Printer,
+    ) !void {
+        switch (ledger_item.severity) {
+            .info => {},
+            .warning => try writer.print("warning: ", .{}),
+            .fail => try writer.print("error: ", .{}),
+        }
+    }
+
+    fn printLedgerItem(
+        self: *const Printer,
+        ledger_item: lgr.LedgerItem,
+        writer: *std.Io.Writer,
         culture: Culture,
     ) !void {
-        //_ = self;
-        //_ = printer;
+        try printSeverityPrefix(ledger_item, writer);
+
         switch (ledger_item.message_id) {
             .unexpected_char => switch (ledger_item.args) {
                 .unexpected_char_args => |a| try writer.print(
@@ -273,20 +280,34 @@ pub const Printer = struct {
                 ),
                 else => unreachable,
             },
-            .expected_expression => try writer.print(
-                msg.template(culture, .expected_expression),
-                .{},
+            .expected_expression,
+            .expected_closing_paren,
+            .integer_overflow,
+            .divide_by_zero,
+            .exponent_not_integer,
+            => try writer.writeAll(
+                msg.template(culture, ledger_item.message_id),
             ),
-            .expected_closing_paren => try writer.print(
-                msg.template(culture, .expected_closing_paren),
-                .{},
-            ),
-            .integer_overflow => try writer.print(
-                msg.template(culture, .integer_overflow),
-                .{},
-            ),
+            .numeric_mode => switch (ledger_item.args) {
+                .numeric_mode_args => |a| try writer.print(
+                    msg.template(culture, .numeric_mode),
+                    .{
+                        msg.string(culture, msg.numericModeToString(a.numeric_mode)),
+                    },
+                ),
+                else => unreachable,
+            },
+            .angle_mode => switch (ledger_item.args) {
+                .angle_mode_args => |a| try writer.print(
+                    msg.template(culture, .angle_mode),
+                    .{
+                        msg.string(culture, msg.angleModeToString(a.angle_mode)),
+                    },
+                ),
+                else => unreachable,
+            },
             .numeric_mode_changed => switch (ledger_item.args) {
-                .numeric_mode_changed_args => |a| try writer.print(
+                .numeric_mode_args => |a| try writer.print(
                     msg.template(culture, .numeric_mode_changed),
                     .{
                         msg.string(culture, msg.numericModeToString(a.numeric_mode)),
@@ -295,7 +316,7 @@ pub const Printer = struct {
                 else => unreachable,
             },
             .angle_mode_changed => switch (ledger_item.args) {
-                .angle_mode_changed_args => |a| try writer.print(
+                .angle_mode_args => |a| try writer.print(
                     msg.template(culture, .angle_mode_changed),
                     .{
                         msg.string(culture, msg.angleModeToString(a.angle_mode)),
@@ -323,11 +344,14 @@ pub const Printer = struct {
                 ),
                 else => unreachable,
             },
-            .usage_precision => try writer.print(msg.template(culture, .usage_precision), .{}),
-            .usage_token => try writer.print(msg.template(culture, .usage_token), .{}),
-            .usage_ast => try writer.print(msg.template(culture, .usage_ast), .{}),
-            .usage_eval => try writer.print(msg.template(culture, .usage_eval), .{}),
-            .help => try writer.print(msg.template(culture, .help), .{}),
+
+            .usage_precision,
+            .usage_token,
+            .usage_ast,
+            .usage_eval,
+            .help,
+            => try writer.writeAll(msg.template(culture, ledger_item.message_id)),
+
             .token_view => try writer.print(
                 "TODO TOKEN response for {s}",
                 .{@tagName(ledger_item.message_id)},
@@ -343,9 +367,30 @@ pub const Printer = struct {
                 else => unreachable,
             },
             .unknown_command => switch (ledger_item.args) {
-                .unknown_command_args => |a| try writer.print(
-                    msg.template(culture, .unknown_command),
-                    .{a.command},
+                .unknown_command_args => |a| try writer.print(msg.template(
+                    culture,
+                    .unknown_command,
+                ), .{a.command}),
+                else => unreachable,
+            },
+            .unknown_function => switch (ledger_item.args) {
+                .unknown_function_args => |a| try writer.print(msg.template(
+                    culture,
+                    .unknown_function,
+                ), .{a.function}),
+                else => unreachable,
+            },
+            .arg_count => switch (ledger_item.args) {
+                .arg_count_args => |a| try writer.print(
+                    msg.template(culture, .arg_count),
+                    .{ a.func_name, a.expected, a.actual },
+                ),
+                else => unreachable,
+            },
+            .arg_count_min => switch (ledger_item.args) {
+                .arg_count_min_args => |a| try writer.print(
+                    msg.template(culture, .arg_count_min),
+                    .{ a.func_name, a.min, a.actual },
                 ),
                 else => unreachable,
             },
